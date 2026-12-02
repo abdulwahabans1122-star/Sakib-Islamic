@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+  
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WAHAB ISLAMIC</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#f5f6f7;
+  color:#202124;
+}
+header{
+  background:#075b43;
+  color:white;
+  padding:18px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+}
+header h1{margin:0;font-size:23px}
+header span{font-size:13px}
+.search{
+  width:100%;
+  padding:13px;
+  border:1px solid #ddd;
+  border-radius:9px;
+  font-size:16px;
+}
+nav{
+  display:flex;
+  gap:9px;
+  overflow-x:auto;
+  padding:13px;
+  background:white;
+}
+nav button{
+  border:0;
+  padding:10px 15px;
+  border-radius:20px;
+  background:#e9efec;
+  white-space:nowrap;
+  cursor:pointer;
+}
+nav button.active{background:#075b43;color:white}
+main{padding:16px}
+h2{font-size:20px}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(230px,1fr));
+  gap:18px;
+}
+.card{
+  background:white;
+  border-radius:12px;
+  overflow:hidden;
+  cursor:pointer;
+  box-shadow:0 2px 8px #0001;
+}
+.card img{
+  width:100%;
+  aspect-ratio:16/9;
+  object-fit:cover;
+  background:#ddd;
+}
+.card h3{font-size:16px;margin:12px}
+.card p{margin:0 12px 13px;color:#666;font-size:13px}
+#player{
+  display:none;
+  background:white;
+  padding:12px;
+  border-radius:12px;
+  margin-bottom:20px;
+}
+#player iframe{
+  width:100%;
+  aspect-ratio:16/9;
+  border:0;
+  border-radius:10px;
+}
+.back{
+  background:#075b43;
+  color:white;
+  border:0;
+  padding:10px 16px;
+  border-radius:7px;
+  margin-bottom:12px;
+  cursor:pointer;
+}
+footer{
+  text-align:center;
+  padding:25px;
+  color:#666;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div>
+    <h1>🕌 WAHAB ISLAMIC</h1>
+    <span>इस्लामिक वीडियो लाइब्रेरी</span>
+  </div>
+  <span>ज्ञान • दीन • इस्लाम</span>
+</header>
+
+<main>
+  <input class="search" id="search"
+    placeholder="🔍 वीडियो खोजें..."
+    oninput="renderVideos()">
+
+  <h2>📚 वीडियो कैटेगरी</h2>
+  <nav id="categories"></nav>
+
+  <section id="player">
+    <button class="back" onclick="closeVideo()">← वापस जाएँ</button>
+    <h2 id="playingTitle"></h2>
+    <div id="videoFrame"></div>
+  </section>
+
+  <h2 id="sectionTitle">सभी वीडियो</h2>
+  <div class="grid" id="videoList"></div>
+</main>
+
+<footer>
+  © 2026 WAHAB ISLAMIC
+</footer>
+
+<script>
+const categoryNames = [
+  "सभी वीडियो",
+  "नमाज़",
+  "दीन और दुनिया",
+  "इस्लामिक तक़रीर",
+  "परिवार और रिश्तेदारी की अहमियत",
+  "परिवार के साथ रहना",
+  "गुनाह और तौबा",
+  "रिश्तेदारों के साथ कैसे रहें",
+  "अपनी परेशानियाँ कैसे दूर करें",
+  "दुआएँ"
+];
+
+// यहाँ अपने YouTube वीडियो के लिंक डालना है
+const videos = [
+  {
+    title:"नमाज़ का सही तरीका",
+    category:"नमाज़",
+    url:"https://www.youtube.com/watch?v=VIDEO_ID"
+  },
+  {
+    title:"दीन और दुनिया",
+    category:"दीन और दुनिया",
+    url:"https://www.youtube.com/watch?v=VIDEO_ID"
+  },
+  {
+    title:"इस्लामिक तक़रीर",
+    category:"इस्लामिक तक़रीर",
+    url:"https://www.youtube.com/watch?v=VIDEO_ID"
+  }
+];
+
+let selectedCategory = "सभी वीडियो";
+
+function getVideoId(url){
+  try{
+    const u = new URL(url);
+    if(u.hostname.includes("youtu.be"))
+      return u.pathname.slice(1);
+
+    if(u.hostname.includes("youtube.com")){
+      if(u.pathname === "/watch")
+        return u.searchParams.get("v");
+      if(u.pathname.startsWith("/shorts/"))
+        return u.pathname.split("/")[2];
+      if(u.pathname.startsWith("/embed/"))
+        return u.pathname.split("/")[2];
+    }
+  }catch(e){}
+  return null;
+}
+
+function renderCategories(){
+  const nav = document.getElementById("categories");
+  nav.innerHTML = "";
+
+  categoryNames.forEach(name=>{
+    const button = document.createElement("button");
+    button.textContent = name;
+    button.className =
+      selectedCategory === name ? "active" : "";
+
+    button.onclick = ()=>{
+      selectedCategory = name;
+      closeVideo();
+      renderCategories();
+      renderVideos();
+    };
+
+    nav.appendChild(button);
+  });
+}
+
+function renderVideos(){
+  const list = document.getElementById("videoList");
+  const search = document.getElementById("search")
+    .value.toLowerCase();
+
+  list.innerHTML = "";
+
+  const filtered = videos.filter(video=>{
+    const categoryMatch =
+      selectedCategory === "सभी वीडियो" ||
+      video.category === selectedCategory;
+
+    return categoryMatch &&
+      video.title.toLowerCase().includes(search);
+  });
+
+  document.getElementById("sectionTitle").textContent =
+    selectedCategory;
+
+  if(filtered.length === 0){
+    list.innerHTML = "<p>अभी इस कैटेगरी में वीडियो नहीं हैं।</p>";
+    return;
+  }
+
+  filtered.forEach(video=>{
+    const id = getVideoId(video.url);
+    const card = document.createElement("article");
+    card.className = "card";
+
+    const img = document.createElement("img");
+    img.alt = video.title;
+    img.src = id
+      ? `https://img.youtube.com/vi/${id}/hqdefault.jpg`
+      : "";
+
+    const title = document.createElement("h3");
+    title.textContent = video.title;
+
+    const category = document.createElement("p");
+    category.textContent = video.category;
+
+    card.append(img,title,category);
+    card.onclick = ()=>playVideo(video);
+    list.appendChild(card);
+  });
+}
+
+function playVideo(video){
+  const id = getVideoId(video.url);
+
+  if(!id){
+    alert("कृपया सही YouTube लिंक डालें।");
+    return;
+  }
+
+  document.getElementById("playingTitle").textContent =
+    video.title;
+
+  document.getElementById("videoFrame").innerHTML =
+    `<iframe
+      src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1"
+      title="Islamic Video"
+      allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share"
+      allowfullscreen>
+    </iframe>`;
+
+  document.getElementById("player").style.display = "block";
+  document.getElementById("player").scrollIntoView({
+    behavior:"smooth"
+  });
+}
+
+function closeVideo(){
+  document.getElementById("videoFrame").innerHTML = "";
+  document.getElementById("player").style.display = "none";
+}
+
+renderCategories();
+renderVideos();
+</script>
+
+</body>
+</html>
+  
+</body>
+</html>
